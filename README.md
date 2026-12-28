@@ -13,9 +13,11 @@ schedule, and through manual dispatch. It builds the C++23 explicit backend with
 the aggregate adapter enabled, runs the reflection tests and examples, and uploads
 CMake and CTest diagnostics when a job fails.
 
-Windows runs the core tests with examples disabled because several examples use
+Windows runs the core positive tests with examples and compile-failure regression
+cases disabled because several examples use
 compiler-specific NTTP and constrained-template behavior that MSVC 14.52 does not
-implement consistently. Linux and macOS build the examples as part of the matrix.
+implement consistently. Linux and macOS build the examples and compile-failure
+regressions as part of the matrix.
 
 ## Required secret
 

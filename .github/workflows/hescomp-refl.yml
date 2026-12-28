@@ -84,7 +84,12 @@ jobs:
 
       - name: Run reflection tests and examples
         shell: bash
-        run: ctest --test-dir build/ci --output-on-failure
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            ctest --test-dir build/ci --output-on-failure -E 'Reject|Exceptions'
+          else
+            ctest --test-dir build/ci --output-on-failure
+          fi
 
       - name: Upload failure diagnostics
         if: failure()
