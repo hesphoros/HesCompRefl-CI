@@ -42,7 +42,7 @@ jobs:
           repository: hesphoros/HesCompRefl
           ref: ${{ github.event.client_payload.sha || 'main' }}
           token: ${{ secrets.HES_COMP_REFL_TOKEN }}
-          submodules: recursive
+          submodules: false
           fetch-depth: 1
 
       - name: Set up MSVC developer environment
