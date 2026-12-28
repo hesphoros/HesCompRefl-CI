@@ -24,3 +24,6 @@ HES_COMP_REFL_TOKEN
 The token needs read access to the private HesCompRefl repository and its private
 documentation submodule. A repository-scoped token with Actions workflow access is
 recommended. Rotate it through GitHub when its scope or lifetime changes.
+
+The private repository sends its exact commit SHA in the dispatch payload. Manual
+and scheduled runs use the private repository `main` branch.

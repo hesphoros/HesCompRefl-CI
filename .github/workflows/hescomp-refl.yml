@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hesphoros/HesCompRefl
-          ref: main
+          ref: ${{ github.event.client_payload.sha || 'main' }}
           token: ${{ secrets.HES_COMP_REFL_TOKEN }}
           submodules: recursive
           fetch-depth: 1
@@ -49,9 +49,14 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Set up Python for CMake and Ninja
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
       - name: Install CMake and Ninja
         shell: bash
-        run: python3 -m pip install --user 'cmake>=4.0,<5' ninja
+        run: python -m pip install --upgrade 'cmake>=4.0,<5' ninja
 
       - name: Configure C++23 explicit reflection backend
         shell: bash
