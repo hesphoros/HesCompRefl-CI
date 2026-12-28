@@ -13,6 +13,10 @@ schedule, and through manual dispatch. It builds the C++23 explicit backend with
 the aggregate adapter enabled, runs the reflection tests and examples, and uploads
 CMake and CTest diagnostics when a job fails.
 
+Windows runs the core tests with examples disabled because several examples use
+compiler-specific NTTP and constrained-template behavior that MSVC 14.52 does not
+implement consistently. Linux and macOS build the examples as part of the matrix.
+
 ## Required secret
 
 Configure this repository secret before running the workflow.
