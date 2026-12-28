@@ -1,0 +1,89 @@
+name: HesCompRefl cross-platform CI
+
+on:
+  repository_dispatch:
+    types: [hescomp-refl-updated]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hescomp-refl-${{ github.event.client_payload.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux GCC
+            os: ubuntu-24.04
+            compiler: g++
+          - name: Linux Clang
+            os: ubuntu-24.04
+            compiler: clang++
+          - name: macOS AppleClang
+            os: macos-latest
+            compiler: clang++
+          - name: Windows MSVC
+            os: windows-latest
+            compiler: cl
+
+    steps:
+      - name: Check out private HesCompRefl source
+        uses: actions/checkout@v4
+        with:
+          repository: hesphoros/HesCompRefl
+          ref: main
+          token: ${{ secrets.HES_COMP_REFL_TOKEN }}
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up MSVC developer environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install CMake and Ninja
+        shell: bash
+        run: python3 -m pip install --user 'cmake>=4.0,<5' ninja
+
+      - name: Configure C++23 explicit reflection backend
+        shell: bash
+        run: >-
+          cmake -S . -B build/ci -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          -DHES_META_BACKEND_MODE=CXX23_EXPLICIT
+          -DHES_META_ENABLE_AGGREGATE=ON
+          -DHES_META_ENABLE_GENERATOR=OFF
+          -DHES_META_BUILD_RUNTIME=OFF
+          -DHES_META_BUILD_CONFIG=OFF
+          -DHES_META_BUILD_TESTS=ON
+          -DHES_META_BUILD_EXAMPLES=ON
+          -DHES_META_BUILD_BENCHMARKS=OFF
+
+      - name: Build reflection core
+        shell: bash
+        run: cmake --build build/ci --parallel 2
+
+      - name: Run reflection tests and examples
+        shell: bash
+        run: ctest --test-dir build/ci --output-on-failure
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hescomp-refl-${{ matrix.name }}-diagnostics
+          if-no-files-found: ignore
+          path: |
+            build/ci/Testing/Temporary/
+            build/ci/CMakeFiles/CMakeConfigureLog.yaml
+            build/ci/CMakeFiles/HesMetaNative/
